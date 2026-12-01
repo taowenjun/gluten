@@ -17,9 +17,9 @@
 set -exu
 
 CURRENT_DIR=$(cd "$(dirname "$BASH_SOURCE")"; pwd)
-VELOX_REPO=https://github.com/IBM/velox.git
-VELOX_BRANCH=dft-2026_11_26
-VELOX_ENHANCED_BRANCH=ibm-2026_11_26
+VELOX_REPO=https://github.com/taowenjun/velox.git
+VELOX_BRANCH=aac8917cac671bf3b50eab89aaec397553e35bea
+VELOX_ENHANCED_BRANCH=aac8917cac671bf3b50eab89aaec397553e35bea
 VELOX_HOME=""
 RUN_SETUP_SCRIPT=ON
 ENABLE_ENHANCED_FEATURES=OFF
@@ -109,7 +109,11 @@ function prepare_velox_source_code {
   echo "Preparing Velox source code..."
 
   # checkout code
-  TARGET_BUILD_COMMIT="$(git ls-remote $VELOX_REPO $VELOX_BRANCH | awk '{print $1;}' | head -n 1)"
+  if [[ "$VELOX_BRANCH" =~ ^[0-9a-f]{40}$ ]]; then
+    TARGET_BUILD_COMMIT="$VELOX_BRANCH"
+  else
+    TARGET_BUILD_COMMIT="$(git ls-remote $VELOX_REPO $VELOX_BRANCH | awk '{print $1;}' | head -n 1)"
+  fi
   if [ -d $VELOX_HOME ]; then
     echo "Velox source folder $VELOX_HOME already exists..."
     cd $VELOX_HOME
