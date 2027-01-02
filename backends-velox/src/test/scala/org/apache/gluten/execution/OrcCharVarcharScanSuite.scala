@@ -81,15 +81,14 @@ class OrcCharVarcharScanSuite extends VeloxWholeStageTransformerSuite {
             withTable("orc_varchar_guard") {
               sql(s"CREATE TABLE orc_varchar_guard (id INT, value VARCHAR(16)) " +
                 s"USING ORC LOCATION '${dir.toURI}'")
-              runQueryAndCompare(
-                "SELECT id, value FROM orc_varchar_guard",
-                noFallBack = false) {
-                checkGlutenPlan[FileSourceScanExecTransformer]
+              runQueryAndCompare("SELECT id, value FROM orc_varchar_guard") {
+                df =>
+                  checkGlutenPlan[FileSourceScanExecTransformer](df)
+                  GlutenQueryComparisonTest.checkFallBack(df)
               }
             }
         }
       }
     }
   }
-
 }
